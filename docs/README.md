@@ -21,7 +21,7 @@
 - [curator-change-review.md](curator-change-review.md) — the human review flow for changes
 
 ## Design notes (not implemented)
-- [../FUTURE_WORK.md](../FUTURE_WORK.md) — known limitations and possible extensions
+- [FUTURE_WORK.md](../FUTURE_WORK.md) — known limitations and possible extensions
 - [eligibility-representation.md](eligibility-representation.md) — current code-generation approach vs. eligibility tests vs. rules-as-data
 - [discriminative-search-parameters.md](discriminative-search-parameters.md) — soft search filters (amount, duration, deadline) and their pitfalls
 
