@@ -1,0 +1,18 @@
+## Runner configuration (flat keys kept to allow a tiny custom parser without external deps)
+# Execution mode: sequential | parallel_batch | auto
+mode: auto
+
+# Switch from to parallel_batch automatically when program count >= this number (used only in auto mode)
+auto_parallel_min: 2000
+
+# Per-batch timeout (seconds) (each batch executed in a worker process in parallel_batch mode)
+check_timeout_seconds: 10
+
+# Batch size (number of functions per worker task) in parallel_batch mode
+parallel_batch_size: 1000
+
+# Hard cap of parallel worker processes; null (or empty) means min(batch_count, CPU count)
+parallel_max_workers: null
+
+# Logging level: DEBUG | INFO | WARNING | ERROR
+log_level: INFO

@@ -1,0 +1,55 @@
+formalizer_model:
+  model_provider: "openai"
+  model: "openai/gpt-oss-120b"
+  temperature: 0
+  max_tokens: 8192
+  timeout: 60
+  base_url: "https://openrouter.ai/api/v1"
+  extra_body:
+    provider:
+      # Prefer Novita (cheapest for this model), but list known-good alternates so a
+      # single provider's outage can't hard-fail codegen. All four serve
+      # gpt-oss-120b with tool calling and >=64k completion headroom, so they stay
+      # above max_tokens; allow_fallbacks stays false to keep routing inside this
+      # list (an unlisted provider may cap completions below max_tokens).
+      order:
+        - "novita"
+        - "deepinfra"
+        - "together"
+        - "groq"
+      allow_fallbacks: false
+
+max_retries: 3
+
+# Per-tier code-generation settings, selected by the program's pipeline tier.
+# `model_overrides` is shallow-merged over `formalizer_model` (so temperature/timeout/
+# base_url/model_provider are inherited; model + max_tokens + provider routing are
+# replaced). Sparsam == the current behaviour and is the floor.
+formalizer_tiers:
+  sparsam:
+    max_retries: 3
+    model_overrides: {}          # inherit formalizer_model as-is (gpt-oss-120b via novita)
+  standard:
+    max_retries: 4
+    model_overrides:
+      model: "google/gemini-3.1-flash-lite"
+      max_tokens: 12288
+      extra_body:
+        provider:
+          order: ["google-ai-studio"]
+          allow_fallbacks: true
+  gruendlich:
+    max_retries: 6
+    model_overrides:
+      model: "google/gemini-3.1-pro-preview"
+      max_tokens: 16384
+      extra_body:
+        provider:
+          order: ["google-ai-studio"]
+          allow_fallbacks: true
+
+geolocation:
+  limit: 3 # Limit to top 3 most relevant locations
+  include:
+    - "address" # Include address information for geolocation extraction
+  # No allowed_nuts0 restriction — formalizer handles programs from any EU region

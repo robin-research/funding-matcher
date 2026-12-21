@@ -1,0 +1,25 @@
+[project]
+name = "outbox-worker-formalizer"
+version = "0.1.0"
+description = "Code-generation outbox worker for robin-funding-matcher"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+    "supabase>=2.7.4",
+    "langgraph>=0.6.6",
+    "langchain-core>=0.3.26",
+    "langchain-community>=0.3.27",
+    "langchain-openai>=0.3.31",
+    "langchain>=0.3.13",
+    "pydantic>=2.11.7",
+    "python-dotenv>=1.0.1",
+    "pyyaml>=6.0.2",
+    "docker>=7.1.0",
+    "opencage>=3.2.0",
+]
+
+[tool.uv]
+dev-dependencies = [
+    "ruff>=0.4.4",
+]

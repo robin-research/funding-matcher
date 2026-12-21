@@ -1,0 +1,37 @@
+# Ignore Python virtual environments
+.venv/
+venv/
+
+# Ignore Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Ignore IDE/editor directories
+.vscode/
+.idea/
+
+# Ignore Claude Code agent files (may contain symlinks that break Docker build context)
+.claude/
+.agents/
+
+# Ignore Docker volumes
+volumes/
+
+# Ignore git
+.git/
+.gitignore
+
+# Ignore documentation
+*.md
+ROADMAP.md
+
+
+# Ignore local env files
+.env
+.env.*
+
+# Ignore test files
+tests/
+*.test.py

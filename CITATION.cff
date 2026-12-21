@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata from this file."
+type: software
+title: "ROBIN Funding Matcher"
+abstract: >-
+  Matches free-text project ideas against funding programs. An LLM turns each
+  program's conditions into executable eligibility checks that run in sandboxed
+  containers; a second set of agents keeps the program data current. Developed in
+  the research project ROBIN (grant no. KON-23-039) at the Bavarian Research
+  Institute for Digital Transformation (bidt).
+authors:
+  - name: "fortiss GmbH"
+    website: "https://www.fortiss.org/"
+  - name: "Friedrich-Alexander-Universität Erlangen-Nürnberg"
+    website: "https://www.fau.de/"
+  - name: "Otto-Friedrich-Universität Bamberg"
+    website: "https://www.uni-bamberg.de/"
+version: 0.1.0
+repository-code: "https://github.com/robin-research/funding-matcher"
+url: "https://github.com/robin-research/funding-matcher"
+license: MIT
+keywords:
+  - funding programs
+  - eligibility checking
+  - large language models
+  - code generation
+  - retrieval

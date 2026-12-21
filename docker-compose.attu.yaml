@@ -1,0 +1,14 @@
+services:
+  attu:
+    container_name: robin-attu
+    image: zilliz/attu:v2.4
+    environment:
+      MILVUS_URL: robin-milvus-standalone:19530
+    ports:
+      - "8001:3000"
+    restart: unless-stopped
+
+networks:
+  default:
+    name: robin-milvus
+    external: true

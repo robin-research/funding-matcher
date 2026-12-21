@@ -1,0 +1,14 @@
+[project]
+name = "outbox-worker"
+version = "0.1.0"
+description = "Supabase transactional outbox worker syncing to Milvus"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+  "supabase>=2.18.1",
+  "pymilvus>=2.6.0",
+  "langchain-community>=0.3.27",
+  "langchain-cohere>=0.4.5",
+  "pyyaml>=6.0.2",
+  "langchain>=1.0.5",
+]

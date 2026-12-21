@@ -1,0 +1,26 @@
+services:
+  outbox-vectorstore:
+    container_name: outbox-vectorstore
+    build:
+      context: .
+      dockerfile: outbox-vectorstore/Dockerfile
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      # Allow overriding on servers where Supabase is reachable via a different host (e.g., Kong inside Supabase network)
+      # Example: set SUPABASE_URL to "http://kong:8000" when attaching this service to the Supabase network.
+      SUPABASE_URL: ${SUPABASE_URL:-"http://host.docker.internal:54321"}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
+      COHERE_API_KEY: ${COHERE_API_KEY}
+      MILVUS_URI: "http://robin-milvus-standalone:19530"
+      # MILVUS_TOKEN: ${MILVUS_TOKEN}
+      OUTBOX_POLL_INTERVAL: "2.0"
+      OUTBOX_BATCH_SIZE: "64"
+    restart: unless-stopped
+    networks:
+      - robin-milvus
+
+networks:
+  robin-milvus:
+    external: true
+    name: robin-milvus

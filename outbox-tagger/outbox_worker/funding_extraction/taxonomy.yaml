@@ -1,0 +1,120 @@
+# Taxonomy for the funding-extraction tagger.
+#
+# Editable without code changes. When the structure here changes in a way
+# that affects extraction output, bump SCHEMA_VERSION in config.py and
+# re-enqueue stale rows via scripts/reenqueue_stale_tags.py.
+#
+# Adding a new entity type or theme label here requires no Python changes,
+# but downstream consumers will only see fields named in contract.py.
+
+entities:
+  funding_amount:
+    description: >
+      JEDER Geldbetrag, der im Förderprogramm erwähnt wird —
+      Förderbeträge pro Empfänger, Maximalsummen, Mindestbeträge,
+      Gesamtbudgets oder andere monetäre Angaben mit Währung.
+      Beispiele: '1.000 €', 'bis zu 5.000 Euro', '500€', 'maximal
+      10.000 EUR', 'insgesamt 2 Millionen Euro', '800 €'.
+    dtype: list
+    threshold: 0.5
+
+  important_dates:
+    description: >
+      JEDES Datum oder jeder Zeitraum, der für Antragsteller relevant
+      ist: Antragsfristen, Bewerbungsphasen, Projektlaufzeiten,
+      Förderzeiträume, Stichtage, periodische Termine oder Start- und
+      Endtermine. Beispiele: '1. November 2026', '31.12.2025',
+      'jährlich zum 31. Oktober', 'ab 1. Januar 2024',
+      'bis 31. Dezember 2027', '15. März 2025'.
+    dtype: list
+    threshold: 0.5
+
+  target_region:
+    description: >
+      Ein konkretes Bundesland, eine Stadt, eine Region in Deutschland,
+      oder 'bundesweit' wenn deutschlandweit. Beispiele:
+      'Nordrhein-Westfalen', 'Berlin', 'Bayern', 'bundesweit',
+      'Sachsen-Anhalt'.
+    dtype: list
+    threshold: 0.6
+
+  eligible_applicant:
+    description: >
+      Arten von Organisationen, Gruppen oder Personen, die
+      antragsberechtigt sind. Beispiele: 'Vereine', 'gemeinnützige
+      Organisationen', 'Initiativen', 'Schulen', 'Kommunen',
+      'natürliche Personen', 'Stiftungen'.
+    dtype: list
+    threshold: 0.7
+
+classifications:
+  theme:
+    description: >
+      Hauptthematische Fokusse des Förderprogramms. Ein Programm kann
+      mehrere Themen gleichzeitig abdecken (z.B. ein Bildungsprogramm
+      für Jugendliche im ländlichen Raum).
+    multi_label: true
+    cls_threshold: 0.7
+    labels:
+      digitalisierung_und_ki: >
+        Programme zur Digitalisierung von Organisationen, Einsatz
+        von Künstlicher Intelligenz (KI), Aufbau digitaler
+        Infrastruktur, IT-Sicherheit oder Online-Tools.
+      klima_umwelt_nachhaltigkeit: >
+        Programme zum Klimaschutz, Umweltschutz, zur nachhaltigen
+        Entwicklung (auch BNE — Bildung für nachhaltige Entwicklung),
+        Energiewende, Biodiversität oder Kreislaufwirtschaft.
+      bildung_und_lernen: >
+        Programme für formale und informelle Bildung, schulische
+        Bildung, Erwachsenenbildung, Stipendien, Bildungsmentoring,
+        Lese- und Sprachförderung oder lebenslanges Lernen.
+      kinder_und_jugend: >
+        Programme speziell für Kinder, Jugendliche oder junge
+        Erwachsene — Freizeitangebote, Jugendarbeit,
+        Jugendbeteiligung, Schutz vor Gewalt. Nicht primär
+        schulische Bildung.
+      familie_und_generationen: >
+        Programme zur Unterstützung von Familien,
+        Mehrgenerationenhäusern, älteren Menschen oder zur
+        Förderung des Austauschs zwischen Generationen.
+      kultur_und_kunst: >
+        Programme für Kultur, Kunst, Musik, Theater, Literatur,
+        Film oder kulturelles Erbe und Denkmalpflege.
+      sport_und_bewegung: >
+        Programme für Sport, Bewegung, Vereinssport, Breitensport,
+        Inklusion im Sport oder Sportstätten.
+      integration_und_migration: >
+        Programme zur Integration von Migrantinnen und Migranten,
+        Geflüchteten, zur interkulturellen Verständigung oder gegen
+        Rassismus.
+      inklusion_und_teilhabe: >
+        Programme für die Inklusion und Teilhabe von Menschen mit
+        Behinderung, sozial benachteiligten Gruppen oder zur
+        Bekämpfung sozialer Ungleichheit (ohne Migrationsbezug).
+      gesundheit_und_pflege: >
+        Programme zur Gesundheitsförderung, mentalen Gesundheit,
+        Suchtprävention, Pflege oder medizinischer Versorgung.
+      gleichstellung_und_diversitaet: >
+        Programme zur Gleichstellung der Geschlechter, Förderung von
+        Frauen, LGBTQI+-Themen, Antidiskriminierung oder Diversität.
+      wirtschaft_und_innovation: >
+        Programme zur Wirtschaftsförderung, Existenzgründung,
+        Sozialunternehmen, Innovation oder Mittelstand.
+      wissenschaft_und_forschung: >
+        Programme zur Förderung von Wissenschaft, Forschung,
+        akademischer Lehre oder Forschungstransfer.
+      laendliche_und_regionale_entwicklung: >
+        Programme für ländliche Räume, Dorfentwicklung,
+        Strukturwandel in Regionen oder regionale Wirtschaft.
+      stadt_und_quartiersentwicklung: >
+        Programme für Stadtentwicklung, Stadtteilarbeit, soziale
+        Quartiersentwicklung oder Wohnen.
+      internationale_zusammenarbeit: >
+        Europäische oder internationale Programme,
+        Entwicklungszusammenarbeit, internationaler Austausch oder
+        Städtepartnerschaften.
+      sonstiges: >
+        VERWENDE NUR, wenn KEIN anderes Thema zutrifft. Zum Beispiel:
+        spezialisierte Nischenförderungen, Veteranenhilfe,
+        Tierschutz, Verbraucherschutz oder andere nicht aufgeführte
+        Themen. Wenn ein anderes Label passt, bevorzuge dieses.

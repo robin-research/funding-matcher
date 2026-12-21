@@ -1,0 +1,39 @@
+rescraper_model:
+  model_provider: "openai"
+  model: "google/gemini-3.1-flash-lite"
+  temperature: 0
+  max_tokens: 8192
+  timeout: 90
+  # Retry transient upstream errors (e.g. 429 rate limits) with backoff before failing.
+  max_retries: 4
+  base_url: "https://openrouter.ai/api/v1"
+  extra_body:
+    provider:
+      order:
+        - "google-ai-studio"
+      allow_fallbacks: true
+
+rescraper:
+  # Fallback credit budget when no tier is set (mirrors 'standard' below).
+  # scrape_page costs 1 credit, extract_page costs 5. The rescraper FETCHES the program's sources
+  # fresh (it does not rely on freshness last_content), then may climb a dead URL's parent path — so
+  # the budget must cover reading all sources (cheap scrape_page) plus repair headroom.
+  scrape_budget: 20
+  default_tier: standard
+
+# Budget tiers (same shape and defaults as the scraper). standard is the default. Sized for
+# fetch-everything + repair-climb: budget for one scrape_page (1 cr) per source + a few for climbing;
+# extract_page (5 cr) is reserved for a PDF whose exact facts can't be read cheaply.
+rescraper_tiers:
+  sparsam:
+    credit_budget: 5
+    model: "google/gemini-3.1-flash-lite"
+    guidance: sparsam
+  standard:
+    credit_budget: 20
+    model: "google/gemini-3.1-flash-lite"
+    guidance: standard
+  gruendlich:
+    credit_budget: 40
+    model: "google/gemini-3.1-pro-preview"
+    guidance: gruendlich

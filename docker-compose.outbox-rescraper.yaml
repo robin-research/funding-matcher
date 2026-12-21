@@ -1,0 +1,37 @@
+# Rescraper worker (see docs/rescraper.md).
+#
+# Drains program_rescrape_outbox: the change-triage runner enqueues a program when it keeps a hunk
+# as meaningful, and this worker runs the rescraper agent on it (updates the description in place, or
+# accepts/defers). Reuses the main application image (`robin-matcher`) and overrides the
+# command — no sandbox/runner pool, so no separate Dockerfile. Start with `up -d` (NOT `--build`).
+#
+#   docker compose -f docker-compose.outbox-rescraper.yaml up -d
+services:
+  outbox-rescraper:
+    container_name: outbox-rescraper
+    image: robin-matcher
+    command: ["python", "-m", "src.freshness.rescrape_worker"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      SUPABASE_URL: ${SUPABASE_URL:-"http://host.docker.internal:54321"}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
+      # The agent runs on OpenRouter; OPENAI_API_KEY is a fallback provider. SGAI is only used when
+      # a change hides behind a new/changed reference (link/PDF).
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      SGAI_API_KEY: ${SGAI_API_KEY}
+      LANGSMITH_API_KEY: ${LANGSMITH_API_KEY}
+      LANGSMITH_TRACING: ${LANGSMITH_TRACING:-false}
+      LANGSMITH_PROJECT: ${LANGSMITH_PROJECT:-robin-funding-matcher}
+      # Poll cadence + how many programs to rescrape per claim (small — each runs an LLM edit).
+      RESCRAPE_POLL_S: ${RESCRAPE_POLL_S:-15}
+      RESCRAPE_BATCH_SIZE: ${RESCRAPE_BATCH_SIZE:-3}
+    restart: unless-stopped
+    networks:
+      - robin-milvus
+
+networks:
+  robin-milvus:
+    external: true
+    name: robin-milvus

@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  web-ui-dev:
+    container_name: robin-matcher-ui-dev
+    build:
+      context: ./web-ui
+      dockerfile: Dockerfile.dev
+    ports:
+      - "5173:5173"
+    volumes:
+      # Mount source for hot reload
+      - ./web-ui/src:/app/src:ro
+      - ./web-ui/index.html:/app/index.html:ro
+      - ./web-ui/public:/app/public:ro
+    environment:
+      - VITE_API_BASE_URL=http://localhost:8030
+    restart: unless-stopped
+    networks:
+      - robin-ui-network
+
+networks:
+  robin-ui-network:
+    name: robin-ui-network
+    driver: bridge

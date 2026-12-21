@@ -1,0 +1,35 @@
+# Change-triage worker (see docs/change-triage-agent.md).
+#
+# Drains program_triage_outbox: the freshness worker enqueues a program when it goes/stays obsolete,
+# and this worker runs the change-triage agent on it (keep / adopt / ignore per hunk). Reuses the
+# main application image (`robin-matcher`) and overrides the command — no sandbox/runner pool,
+# so no separate Dockerfile (contrast outbox-codegen). Start with `up -d` (NOT `--build`).
+#
+#   docker compose -f docker-compose.outbox-triage.yaml up -d
+services:
+  outbox-triage:
+    container_name: outbox-triage
+    image: robin-matcher
+    command: ["python", "-m", "src.freshness.triage_worker"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      SUPABASE_URL: ${SUPABASE_URL:-"http://host.docker.internal:54321"}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
+      # The agent runs on OpenRouter (gemini-3.8-flash); OPENAI_API_KEY is a fallback provider.
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      LANGSMITH_API_KEY: ${LANGSMITH_API_KEY}
+      LANGSMITH_TRACING: ${LANGSMITH_TRACING:-false}
+      LANGSMITH_PROJECT: ${LANGSMITH_PROJECT:-robin-funding-matcher}
+      # Poll cadence + how many programs to judge per claim (keeps LLM cost/rate smooth).
+      TRIAGE_POLL_S: ${TRIAGE_POLL_S:-10}
+      TRIAGE_BATCH_SIZE: ${TRIAGE_BATCH_SIZE:-5}
+    restart: unless-stopped
+    networks:
+      - robin-milvus
+
+networks:
+  robin-milvus:
+    external: true
+    name: robin-milvus

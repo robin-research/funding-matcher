@@ -1,0 +1,57 @@
+# Freshness / obsolescence worker (see docs/freshness-detection.md).
+#
+# Reuses the main application image (`robin-matcher`) and overrides the command —
+# the worker lives in `src/freshness/` and needs the same deps/code as the API, so no
+# separate Dockerfile. Start with `up -d` (NOT `--build`); the image is built upstream.
+#
+# The daily worker is free (plain HTTP + curl_cffi + island parsing). The weekly SGAI
+# escalation (`python -m src.freshness.sgai`, run on a schedule) additionally
+# needs SGAI_API_KEY and FRESHNESS_SGAI_ENABLED=1.
+#
+#   docker compose -f docker-compose.freshness-worker.yaml up -d
+services:
+  freshness-worker:
+    container_name: freshness-worker
+    image: robin-matcher
+    command: ["python", "-m", "src.freshness.worker"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      SUPABASE_URL: ${SUPABASE_URL:-"http://host.docker.internal:54321"}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
+      # Tuning (all optional — sensible defaults in src/freshness/worker.py).
+      FRESHNESS_DATASET: ${FRESHNESS_DATASET:-default}
+      FRESHNESS_BATCH: ${FRESHNESS_BATCH:-20}
+      # Bounded thread pool: distinct funder domains are checked in parallel (the request gap is
+      # applied per host). 1 = old fully-serial behaviour.
+      FRESHNESS_CONCURRENCY: ${FRESHNESS_CONCURRENCY:-8}
+      FRESHNESS_POLL_S: ${FRESHNESS_POLL_S:-30}
+      # Re-check cadence per program. Kept EQUAL to the code default (src/freshness/worker.py) on
+      # purpose: a compose value that silently disagrees with the code makes the real cadence
+      # invisible — this used to ship 6 h "for dev", which quietly quartered the settle window and
+      # quadrupled SGAI spend. It drives both FRESHNESS_SETTLE_K x this (= when a change becomes
+      # actionable, ~3 days at 24 h) and how often JS-only sources are re-rendered.
+      FRESHNESS_CHECK_INTERVAL_S: ${FRESHNESS_CHECK_INTERVAL_S:-86400}  # 24 h
+      FRESHNESS_REQUEST_GAP_S: ${FRESHNESS_REQUEST_GAP_S:-1.0}
+      FRESHNESS_JS_THIN_BYTES: ${FRESHNESS_JS_THIN_BYTES:-800}
+      # SGAI escalation for JS-only sources — inline in the per-source pipeline. On by default.
+      SGAI_API_KEY: ${SGAI_API_KEY}
+      FRESHNESS_SGAI_ENABLED: ${FRESHNESS_SGAI_ENABLED:-1}
+      # 0 = render JS pages every time their program is checked (as regular as free pages). Raise
+      # to render less often than the free sweep if SGAI credits get tight.
+      FRESHNESS_SGAI_INTERVAL_S: ${FRESHNESS_SGAI_INTERVAL_S:-0}
+      FRESHNESS_SGAI_MAX_FAILURES: ${FRESHNESS_SGAI_MAX_FAILURES:-3}
+      # A source SGAI gave up on ('manual') is retried on this slow cadence (default 30 days) so
+      # it's never a permanent blind spot.
+      FRESHNESS_MANUAL_RETRY_S: ${FRESHNESS_MANUAL_RETRY_S:-2592000}
+      # Cap concurrent SGAI renders across the pool (account rate limit). 1 = one at a time,
+      # regardless of FRESHNESS_CONCURRENCY. Raise only if your SGAI plan allows.
+      FRESHNESS_SGAI_CONCURRENCY: ${FRESHNESS_SGAI_CONCURRENCY:-1}
+    restart: unless-stopped
+    networks:
+      - robin-milvus
+
+networks:
+  robin-milvus:
+    external: true
+    name: robin-milvus

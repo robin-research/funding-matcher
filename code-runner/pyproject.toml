@@ -1,0 +1,10 @@
+[project]
+name = "robin-matcher-code-runner"
+version = "0.1.0"
+description = "DB-hosted checks runner for robin-funding-matcher"
+license = "MIT"
+requires-python = ">=3.13"
+dependencies = [
+	"pydantic>=2.11.7",
+]
+

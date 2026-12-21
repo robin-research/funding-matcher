@@ -1,0 +1,29 @@
+services:
+  outbox-codegen:
+    container_name: outbox-codegen
+    build:
+      context: .
+      dockerfile: outbox-codegen/Dockerfile
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      # Allow overriding on servers where Supabase is reachable via a different host (e.g., Kong inside Supabase network)
+      # Example: set SUPABASE_URL to "http://kong:8000" when attaching this service to the Supabase network.
+      SUPABASE_URL: ${SUPABASE_URL:-"http://host.docker.internal:54321"}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
+      LANGSMITH_API_KEY: ${LANGSMITH_API_KEY}
+      LANGSMITH_TRACING: ${LANGSMITH_TRACING:-false}
+      LANGSMITH_PROJECT: ${LANGSMITH_PROJECT:-robin-funding-matcher}
+      OPENCAGE_API_KEY: ${OPENCAGE_API_KEY}
+      OUTBOX_POLL_INTERVAL: "2.0"
+      OUTBOX_BATCH_SIZE: "10"
+      OUTBOX_FORMALIZATION_TIMEOUT: ${OUTBOX_FORMALIZATION_TIMEOUT:-600.0}
+      RUNNER_POOL_ID: "codegen"
+      RUNNER_POOL_SIZE: "2"
+      RUNNER_POOL_MAX_SIZE: "5"
+      RUNNER_ROTATE_EVERY: "0"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped

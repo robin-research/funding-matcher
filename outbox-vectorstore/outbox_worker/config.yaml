@@ -1,0 +1,20 @@
+# Outbox worker configuration
+
+# Polling interval in seconds when no events are available
+poll_interval: 2.0
+
+# Maximum number of events to claim per poll
+batch_size: 64
+
+# Text fields to concatenate into the embedded text
+build_text_fields:
+  - description
+
+# Optional override for import paths (dotted paths) if your app structure differs
+# Example: src.vectorstore.embeddings.Embedder
+embedder_path: null
+store_path: null
+
+# Supabase connection; if omitted, environment variables are used
+supabase:
+  url: null

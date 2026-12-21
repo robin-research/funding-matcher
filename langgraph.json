@@ -1,0 +1,12 @@
+{
+    "dockerfile_lines": [],
+    "graphs": {
+      "formalizer": "./src/assistants/formalizer/graph.py:graph",
+      "extractor": "./src/assistants/extractor/graph.py:graph"
+    },
+    "python_version": "3.13",
+    "env": "./.env",
+    "dependencies": [
+      "."
+    ]
+  }

@@ -1,0 +1,27 @@
+services:
+  outbox-tagger:
+    container_name: outbox-tagger
+    build:
+      context: .
+      dockerfile: outbox-tagger/Dockerfile
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      # Same Supabase-URL override semantics as the other workers.
+      SUPABASE_URL: ${SUPABASE_URL:-"http://host.docker.internal:54321"}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
+      # Per-program inference takes ~3-10s on CPU; keep the batch small so a
+      # slow program doesn't block others and so individual failures retry fast.
+      OUTBOX_POLL_INTERVAL: "5.0"
+      OUTBOX_BATCH_SIZE: "4"
+    # Resident model footprint ~1.3 GiB. GLiNER uses all CPU cores within
+    # one call — set cpus accordingly on prod.
+    mem_limit: 2g
+    restart: unless-stopped
+    networks:
+      - robin-milvus
+
+networks:
+  robin-milvus:
+    external: true
+    name: robin-milvus

@@ -1,0 +1,35 @@
+# Funding-program scraper worker.
+#
+# Reuses the main application image (`robin-matcher`, built by the dev_up
+# step "Build app image") and just overrides the command — the worker lives
+# in `src/ingestion/` and needs the same deps/code as the API, so no separate
+# Dockerfile. Start with `up -d` (NOT `--build`); the image is built upstream.
+#
+# Secrets below are interpolated from .env in the repo root:
+#   docker compose -f docker-compose.scrape-worker.yaml up -d
+services:
+  scrape-worker:
+    container_name: scrape-worker
+    image: robin-matcher
+    command: ["python", "-m", "src.ingestion.worker"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      # Same Supabase-URL override semantics as the other workers.
+      SUPABASE_URL: ${SUPABASE_URL:-"http://host.docker.internal:54321"}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
+      # The agent's reasoning LLM (OpenRouter) + the ScrapeGraph fetch backend.
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      SGAI_API_KEY: ${SGAI_API_KEY}
+      # Low concurrency: the ScrapeGraph rate limit, not CPU, is the constraint.
+      SCRAPE_WORKER_BATCH: ${SCRAPE_WORKER_BATCH:-1}
+      OUTBOX_POLL_INTERVAL: ${OUTBOX_POLL_INTERVAL:-5.0}
+    restart: unless-stopped
+    networks:
+      - robin-milvus
+
+networks:
+  robin-milvus:
+    external: true
+    name: robin-milvus

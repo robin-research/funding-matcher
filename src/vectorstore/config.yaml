@@ -1,0 +1,5 @@
+embedding_model:
+  provider: cohere
+  model: embed-multilingual-v3.0
+
+dim: 1024

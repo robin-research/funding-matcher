@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  web-ui:
+    container_name: robin-matcher-ui
+    build:
+      context: ./web-ui
+      dockerfile: Dockerfile
+    ports:
+      - "3030:3000"
+    environment:
+      # API base URL - adjust for your deployment
+      # Use /api for reverse proxy setup, or http://localhost:8030 for local dev
+      - VITE_API_BASE_URL=${VITE_API_BASE_URL:-http://localhost:8030}
+    restart: unless-stopped
+    networks:
+      - robin-ui-network
+
+networks:
+  robin-ui-network:
+    name: robin-ui-network
+    driver: bridge
